@@ -1,0 +1,51 @@
+diff --git a/user_io.cpp b/user_io.cpp
+index 014fef0..381a98d 100644
+--- a/user_io.cpp
++++ b/user_io.cpp
+@@ -409,6 +409,17 @@ char is_cdi()
+ 	return (is_cdi_type == 1);
+ }
+ 
++// FM Towns: the CD is on slot 2 and the core asks for SECTORS, not blocks of
++// 512 bytes. The conversion sector->position in the file is done here by the
++// ARM, as for PSX and CD-i: a CD sector is 2352 bytes and 2352 is not a power
++// of two, so it cannot be expressed with the BLKSZ of the framework (128<<n).
++static int is_fmtowns_type = 0;
++char is_fmtowns()
++{
++	if (!is_fmtowns_type) is_fmtowns_type = (strcasecmp(orig_name, "FmTownsIIMX") && strcasecmp(orig_name, "rmFmTownsIIMX")) ? 2 : 1;
++	return (is_fmtowns_type == 1);
++}
++
+ static int is_st_type = 0;
+ char is_st()
+ {
+@@ -495,6 +506,7 @@ void user_io_read_core_name()
+ 	is_atari5200_type = 0;
+ 	is_psx_type = 0;
+ 	is_cdi_type = 0;
++	is_fmtowns_type = 0;
+ 	is_st_type = 0;
+ 	is_pcxt_type = 0;
+ 	is_electron_type = 0;
+@@ -3420,6 +3432,8 @@ void user_io_poll()
+ 					blksz = CDI_CDIC_BUFFER_SIZE;
+ 				else if (mac_cdda_window(disk, lba))
+ 					blksz = 2352;   // Mac CD-DA: one whole frame per transaction
++				else if (disk == 2 && is_fmtowns())
++					blksz = 2352;   // FM Towns: a whole CD sector per transaction
+ 				else if (is_marty())
+ 					blksz = marty_block_size(disk, 128 << ((c >> 6) & 7));
+ 				else
+diff --git a/user_io.h b/user_io.h
+index 4557607..b9a8092 100644
+--- a/user_io.h
++++ b/user_io.h
+@@ -293,6 +293,7 @@ char is_c128();
+ char is_st();
+ char is_psx();
+ char is_cdi();
++char is_fmtowns();
+ char is_arcade();
+ char is_saturn();
+ char is_pcxt();

@@ -1,0 +1,40 @@
+# ============================================================================
+# CPU: z486 (nand2mario), the CPU of the core, sourced by rmFmTownsIIMX.qsf.
+# Its files, then the FM Towns wrapper (ucode_hex_loader.sv, z486_towns.sv).
+# Microcode: rm486ucode (github.com/rmonic79/rm486ucode), in the bitstream.
+# The control store starts from rm486ucode.mif (init_file of the M10K); the
+# two entry tables of the decoder, rm486ucode_entry.hex and
+# rm486ucode_group_entry.hex, are read by $readmemh through the SEARCH_PATH.
+# A boot1.rom on the SD card replaces the image (ucode_hex_loader, z486_towns).
+# ============================================================================
+set_global_assignment -name VERILOG_MACRO "Z486_QUARTUS_M10K_UCODE=1"
+set_global_assignment -name VERILOG_MACRO "Z486_ALTERA_ALU=1"
+set_global_assignment -name SEARCH_PATH rtl/cpu/z486
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/z486_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/ucode_rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/microsequencer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/hardwired_control.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/cpu_throttle.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/interrupt_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/data_unit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/address_unit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/shifter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/mul_div.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/alu_alt.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/dsp_mul.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/memory.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/l1_cache.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/l1_icache.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/paging_tlb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/paging_unit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/paging_walker.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/prefetch.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/protection.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/segmentation_unit.sv
+set_global_assignment -name MIF_FILE rtl/cpu/z486/rm486ucode.mif
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/x87/x87_unit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486/z486.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/ucode_hex_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu/z486_towns.sv

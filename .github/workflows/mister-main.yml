@@ -1,0 +1,107 @@
+name: MiSTer main for FM Towns (ARM)
+
+# Builds the MiSTer main for ARM and produces the binary "MiSTer_FmTowns".
+#
+# Why it exists: the main is cross-compiled for ARM in CI, so nothing has to
+# be installed locally.
+#
+# How the result is used: the artifact is copied to /media/fat/MiSTer_FmTowns
+# and in MiSTer.ini one adds
+#     [FmTownsIIMX]
+#     main=MiSTer_FmTowns
+# so the ORIGINAL main is not touched and the alternate binary holds only for
+# this core (a mechanism documented in MiSTer.ini itself, as for
+# [Sonic Mania] / main=MiSTer_SonicMania).
+#
+# The source of the main is NOT duplicated in this repository: Main_MiSTer is
+# cloned at the revision pinned below and the patches in arm/patches/*.patch
+# are applied (in alphabetical order). If there are none, the original main
+# is built: it checks that the chain works.
+
+on:
+  push:
+    paths:
+      - 'arm/patches/**'
+      - '.github/workflows/mister-main.yml'
+  workflow_dispatch:
+
+env:
+  # pinned revision of Main_MiSTer: reproducible build
+  MAIN_REV: 738cb7acc246c830739d02d862c0cc2a275738bb
+  # official ARM toolchain, the same version the Makefile declares
+  # ("using gcc version 10.2.1")
+  TC_VER: 10.2-2020.11
+  TC_NAME: gcc-arm-10.2-2020.11-x86_64-arm-none-linux-gnueabihf
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout of this repository (for the patches)
+        uses: actions/checkout@v4
+        with:
+          path: fmtowns
+
+      - name: Clone Main_MiSTer at the pinned revision
+        run: |
+          git clone https://github.com/MiSTer-devel/Main_MiSTer.git main
+          cd main
+          git checkout "$MAIN_REV"
+          echo "revision: $(git log -1 --format='%H %ad' --date=short)"
+
+      - name: Apply the FM Towns patches
+        run: |
+          shopt -s nullglob
+          # ABSOLUTE paths: the repository is in fmtowns/, the main in main/,
+          # and inside main/ a path relative to the patches is easy to get wrong
+          patches=("$GITHUB_WORKSPACE"/fmtowns/arm/patches/*.patch)
+          if [ ${#patches[@]} -eq 0 ]; then
+            echo "no patch in arm/patches/: building the original main"
+            echo "(it checks that the build chain works)"
+          else
+            cd "$GITHUB_WORKSPACE/main"
+            for p in "${patches[@]}"; do
+              echo "applying $(basename "$p")"
+              git apply --check "$p" || { echo "PATCH DOES NOT APPLY: $p"; exit 1; }
+              git apply "$p"
+            done
+          fi
+
+      - name: Download the ARM toolchain
+        run: |
+          URL="https://developer.arm.com/-/media/Files/downloads/gnu-a/${TC_VER}/binrel/${TC_NAME}.tar.xz"
+          echo "downloading $URL"
+          curl -fSL --retry 3 -o tc.tar.xz "$URL"
+          mkdir -p tc && tar -xJf tc.tar.xz -C tc --strip-components=1
+          echo "$PWD/tc/bin" >> "$GITHUB_PATH"
+
+      - name: Check the toolchain
+        run: arm-none-linux-gnueabihf-gcc --version
+
+      - name: Build
+        working-directory: main
+        run: make -j"$(nproc)"
+
+      - name: Rename to MiSTer_FmTowns
+        run: |
+          # the Makefile puts the binary in $(BUILDDIR)/$(PRJ) = bin/MiSTer
+          BIN=""
+          for c in main/bin/MiSTer main/MiSTer; do
+            [ -f "$c" ] && BIN="$c" && break
+          done
+          if [ -z "$BIN" ]; then
+            echo "binary not found. Contents of main/bin:"
+            ls -la main/bin 2>/dev/null | head -20
+            exit 1
+          fi
+          echo "found: $BIN"
+          cp "$BIN" MiSTer_FmTowns
+          file MiSTer_FmTowns || true
+          ls -la MiSTer_FmTowns
+
+      - name: Publish the binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiSTer_FmTowns
+          path: MiSTer_FmTowns
+          if-no-files-found: error

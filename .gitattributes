@@ -1,0 +1,4 @@
+# Scripts run on the MiSTer (bash): always LF, whatever the checkout.
+Scripts/*.sh text eol=lf
+# Release files are kept and checked out byte for byte.
+releases/** binary

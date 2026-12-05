@@ -1,0 +1,149 @@
+# ============================================================================
+# FM Towns II MX Core - source file list
+# Order: libraries and ROM tables first, then the modules, the top-level
+# TOWNSMiSTer last.
+# ============================================================================
+
+# === TOP-LEVEL EMU ===
+set_global_assignment -name SYSTEMVERILOG_FILE FmTowns.sv
+
+# === helper libraries (they must come early) ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/addsat.sv
+set_global_assignment -name VERILOG_FILE rtl/lib/dpram.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/average.sv
+set_global_assignment -name VERILOG_FILE rtl/lib/crcgenn.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/datfifo.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/g_srff.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/pargen.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/parityg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/sftclk.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/sftdiv.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/sftgen.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/lib/sram1wc1rc.sv
+
+# === PLL (MiSTer, single SDRAM) ===
+# pll.qip is SYNTHESIS_ONLY (it describes the IP parameters) but does not
+# list the .v files: the Verilog files of the PLL are added explicitly.
+set_global_assignment -name QIP_FILE     rtl/pll/pll.qip
+set_global_assignment -name VERILOG_FILE rtl/pll/pll.v
+set_global_assignment -name VERILOG_FILE rtl/pll/pll_0002.v
+
+# === CPU: its list is sourced by rmFmTownsIIMX.qsf (rtl/cpu/z486/z486.qip) ===
+
+# === AUDIO: ROM tables (sin/cos/TL) and multipliers ===
+set_global_assignment -name MIF_FILE rtl/sound/sinn.mif
+set_global_assignment -name MIF_FILE rtl/sound/sinw.mif
+set_global_assignment -name MIF_FILE rtl/sound/cosn.mif
+set_global_assignment -name MIF_FILE rtl/sound/FMcommon/TL.mif
+set_global_assignment -name QIP_FILE rtl/sound/sinnrom.qip
+set_global_assignment -name QIP_FILE rtl/sound/sinwrom.qip
+set_global_assignment -name QIP_FILE rtl/sound/cosnrom.qip
+set_global_assignment -name QIP_FILE rtl/sound/FMcommon/TLtbl.qip
+set_global_assignment -name QIP_FILE rtl/sound/mult16.qip
+set_global_assignment -name QIP_FILE rtl/sound/FMcommon/MUL16x17.qip
+
+# === AUDIO: FM (YM2612/OPN2) + PCM (RF5C68) ===
+
+# === MEMORY: SDRAM controller, memory map, ROM ID, CMOS ===
+set_global_assignment -name MIF_FILE  rtl/towns/IDROM/IDROM.mif
+set_global_assignment -name QIP_FILE  rtl/towns/IDROM/IDROM.qip
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/IDROM/IDROMIF.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/IDROM/IDSROM.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/memclr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/inicopy.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/mistram.v
+set_global_assignment -name MIF_FILE  rtl/towns/CMOS/cmos.mif
+set_global_assignment -name VERILOG_FILE rtl/towns/CMOS.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/CMOS/cmosram.sv
+
+# === CHIPSET: DMA, PIC, timer, interrupt ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/nmimskr.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/vsint.v
+
+# === VIDEO: CRTC, palette, sprite, layer, linebuffer ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/VIDCREG.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/rvidreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/vmaskreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/anapal.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/digpal.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/linebuf.v
+set_global_assignment -name VERILOG_FILE rtl/towns/linebuf2.v
+set_global_assignment -name VERILOG_FILE rtl/towns/rlinebuf.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/tvwrote.sv
+
+# === KANJI / FONT ROM ===
+set_global_assignment -name MIF_FILE  rtl/towns/jis2rom/jis2rom.mif
+set_global_assignment -name QIP_FILE  rtl/towns/jis2rom/jis2rom.qip
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/knjjis2rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/rkanjcg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/rkanjcg2.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/kcgmemcont.sv
+
+# === CD-ROM ===
+set_global_assignment -name VERILOG_FILE rtl/towns/CDC/cd_hps_ext.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/CDC/cd_direct.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/CDC/msf_frames.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/CDC/cdif.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/DMAC/dmac.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/memorymap.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rmSdram/sdrc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/sdrc_job.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/memcont_sdrc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/sdrc_towns2.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/PIC/townspic.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/PTC/ptc8253.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/timers.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/CRTCREG.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/tvideo.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/tvconv.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/videocont.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/SPRITE/sprite_engine.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/SPRITE/PATRAM.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/FDC/MiST8877.v
+set_global_assignment -name VERILOG_FILE rtl/sound/pcm5c68/pcm5c68.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/sndreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sound/FMcommon/fmcommon.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sound/sintbl.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sound/OPN/OPN2.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sound/OPN/OPNFM.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/pcmcreg.sv
+
+# === STORAGE: SCSI, FDC, flash (ASMI) ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/SCSI/INQUIRYDATA.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/SCSI/scsibuf.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/SCSI/scsidev.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/scsiif.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/fdcont.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/spcont.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/spreg.sv
+
+# === INPUT: PS/2 keyboard+mouse, Atari mouse, pad ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ps2if/MOUSERECV.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ps2if/PS2IF.sv
+set_global_assignment -name MIF_FILE  rtl/towns/KBIF/kbtbl.mif
+set_global_assignment -name QIP_FILE  rtl/towns/KBIF/kbtbl.qip
+set_global_assignment -name VERILOG_FILE rtl/towns/KBIF/KBCONV.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/MOUSE/atarimouse.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/townspad6.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/padio.sv
+
+# === MISC: USART, RTC, printer, I/O dispatch, reset, various registers, debug ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/usart/e8251.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/usart/rxframe.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/usart/txframe.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rtc/rtcbody.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/rtc58321.sv
+set_global_assignment -name VERILOG_FILE rtl/towns/printerif.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/iobin.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/iobout.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/iorw.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/iocont.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/dpmreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/dummyreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/rextreg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/readdetect.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/lenwait.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/resetcont.sv
+
+# === TOP-LEVEL of the FM Towns core (last) ===
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/towns/TOWNSMiSTer.sv

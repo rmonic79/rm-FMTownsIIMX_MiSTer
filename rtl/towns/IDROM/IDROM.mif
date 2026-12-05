@@ -1,0 +1,64 @@
+-- Serial ROM of port 0x32: the default of Tsugaru, "just took from my 2MX"
+-- (physmem.cpp:362-371). Tsugaru uses it for every machine type, so the
+-- software does not cross-check it with the ID of port 0x30/0x31. The
+-- previous content carried 01 01 at 17h-18h, the ID of a Model 1/2, and
+-- differed at 14h, 1Ch and 1Dh.
+-- The 32 bytes are defSerialROM of Tsugaru (src/towns/memory/physmem.cpp):
+-- Copyright 2020 Soji Yamakawa (CaptainYS, http://www.ysflight.com),
+-- BSD 3-clause license, text in LICENSE-Tsugaru at the root of this project.
+-- Copyright (C) 2018  Intel Corporation. All rights reserved.
+-- Your use of Intel Corporation's design tools, logic functions 
+-- and other software and tools, and its AMPP partner logic 
+-- functions, and any output files from any of the foregoing 
+-- (including device programming or simulation files), and any 
+-- associated documentation or information are expressly subject 
+-- to the terms and conditions of the Intel Program License 
+-- Subscription Agreement, the Intel Quartus Prime License Agreement,
+-- the Intel FPGA IP License Agreement, or other applicable license
+-- agreement, including, without limitation, that your use is for
+-- the sole purpose of programming logic devices manufactured by
+-- Intel and sold by Intel or its authorized distributors.  Please
+-- refer to the applicable agreement for further details.
+
+-- Quartus Prime generated Memory Initialization File (.mif)
+
+WIDTH=8;
+DEPTH=32;
+
+ADDRESS_RADIX=HEX;
+DATA_RADIX=HEX;
+
+CONTENT BEGIN
+	00  :   04;
+	01  :   65;
+	02  :   54;
+	03  :   A4;
+	04  :   95;
+	05  :   45;
+	06  :   35;
+	07  :   5F;
+	08  :   FF;
+	09  :   FF;
+	0A  :   FF;
+	0B  :   FF;
+	0C  :   FF;
+	0D  :   FF;
+	0E  :   FF;
+	0F  :   FF;
+	10  :   FF;
+	11  :   FF;
+	12  :   FF;
+	13  :   FF;
+	14  :   FE;
+	15  :   FF;
+	16  :   FF;
+	17  :   0C;
+	18  :   02;
+	19  :   00;
+	1A  :   00;
+	1B  :   00;
+	1C  :   15;
+	1D  :   E0;
+	1E  :   00;
+	1F  :   00;
+END;
